@@ -1,0 +1,61 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SlaxxCOPY",
+  "version": "0.1.0",
+  "identifier": "de.itdummkopfen.slaxxcopy",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5174",
+    "beforeDevCommand": "npm run web",
+    "beforeBuildCommand": "npm run web:build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "SlaxxCOPY",
+        "width": 1180,
+        "height": 760,
+        "minWidth": 1020,
+        "minHeight": 660,
+        "center": true,
+        "dragDropEnabled": true,
+        "backgroundColor": "#060e1c"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "appimage", "deb"],
+    "publisher": "IT-DUMMKOPFEN",
+    "copyright": "© IT-DUMMKOPFEN – GPL-3.0",
+    "category": "Utility",
+    "shortDescription": "Images auf SD-Karten schreiben und von SD-Karten lesen",
+    "longDescription": "SlaxxCOPY schreibt Disk-Images (.img, .iso, .img.xz, .img.gz, .zip) auf SD-Karten und USB-Sticks und erstellt Images von SD-Karten – mit Prüfung Block für Block. Done by IT-DUMMKOPFEN.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["German", "English"],
+        "displayLanguageSelector": true,
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "linux": {
+      "appimage": { "bundleMediaFramework": false },
+      "deb": { "depends": ["udisks2"] }
+    }
+  }
+}

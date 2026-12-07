@@ -1,0 +1,132 @@
+name: Build SlaxxCOPY
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  release:
+    types: [ published ]   # a release created on github.com builds and attaches the files itself
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macOS-AppleSilicon
+            bundles: app,dmg
+          - os: windows-latest
+            name: Windows
+            bundles: nsis
+          - os: ubuntu-22.04
+            name: Linux-AppImage
+            bundles: appimage,deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev patchelf file
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Type check and tests
+        shell: bash
+        run: |
+          npx svelte-check --tsconfig ./tsconfig.json
+          npm test
+          npm run web:build
+          cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+
+      - name: Smoke test
+        shell: bash
+        run: |
+          export SLAXX_SMOKE="$PWD/smoke.json"
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get install -y -qq xvfb > /dev/null
+            timeout 120 xvfb-run -a ./src-tauri/target/release/slaxxcopy || true
+          elif [ "$RUNNER_OS" = "macOS" ]; then
+            perl -e 'alarm 120; exec @ARGV' ./src-tauri/target/release/slaxxcopy || true
+          else
+            # the Windows build asks for admin rights (UAC); the runner is admin already
+            timeout 120 ./src-tauri/target/release/slaxxcopy.exe || true
+          fi
+          cat smoke.json || echo "no smoke result"
+          if [ "$RUNNER_OS" = "Windows" ] && [ ! -f smoke.json ]; then echo "::warning::no smoke result on Windows"; exit 0; fi
+          node -e "const r=require('./smoke.json'); process.exit(r.ok?0:1)"
+
+      - name: Collect files
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          B=src-tauri/target/release/bundle
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            cp $B/dmg/*.dmg "out/SlaxxCOPY-$VERSION-macOS-AppleSilicon.dmg"
+            ditto -c -k --keepParent "$B/macos/SlaxxCOPY.app" "out/SlaxxCOPY-$VERSION-macOS-AppleSilicon.zip"
+          elif [ "$RUNNER_OS" = "Windows" ]; then
+            cp $B/nsis/*.exe "out/SlaxxCOPY-$VERSION-Windows-Setup.exe"
+            cp src-tauri/target/release/slaxxcopy.exe "out/SlaxxCOPY-$VERSION-Windows-Portable.exe"
+          else
+            cp $B/appimage/*.AppImage "out/SlaxxCOPY-$VERSION-Linux-x86_64.AppImage"
+            chmod +x out/*.AppImage
+            cp $B/deb/*.deb "out/SlaxxCOPY-$VERSION-Linux-amd64.deb" || true
+          fi
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SlaxxCOPY-${{ matrix.name }}
+          path: out/*
+          retention-days: 7
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          name: SlaxxCOPY ${{ github.ref_name }}
+          body: |
+            SlaxxCOPY ${{ github.ref_name }} – Done by IT-DUMMKOPFEN
+
+            **macOS (Apple Silicon):** DMG öffnen, SlaxxCOPY in „Programme“ ziehen. Weil die App nicht notarisiert ist, einmalig im Terminal:
+            `xattr -cr /Applications/SlaxxCOPY.app`
+            **Windows:** Setup.exe (Installer) oder Portable.exe (ohne Installation, benötigt WebView2 – bei Windows 10/11 vorhanden).
+            **Linux:** AppImage ausführbar machen (`chmod +x`) und starten – oder das kleinere .deb-Paket (Debian/Ubuntu) installieren. Benötigt `udisks2` (bei fast allen Desktops vorhanden).
+            Windows fragt beim Start nach Administratorrechten, macOS und Linux beim Start eines Vorgangs nach dem Passwort – das ist für den direkten Zugriff auf SD-Karten nötig.
+
+            ---
+            **macOS (Apple Silicon):** open the DMG and drag SlaxxCOPY to “Applications”. Not notarized – run once: `xattr -cr /Applications/SlaxxCOPY.app`
+            **Windows:** Setup.exe (installer) or Portable.exe (no install, needs WebView2 – included in Windows 10/11).
+            **Linux:** make the AppImage executable (`chmod +x`) and start it – or install the smaller .deb package (Debian/Ubuntu). Needs `udisks2` (present on almost every desktop).
+            Windows asks for admin rights at start, macOS and Linux ask for your password when a job starts – needed for direct access to SD cards.

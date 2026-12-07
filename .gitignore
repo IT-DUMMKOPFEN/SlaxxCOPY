@@ -1,0 +1,8 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+out/
+*.log
+.DS_Store
+dist-tests/
