@@ -33,12 +33,15 @@ Die fertigen Programme liegen unter **[Releases](https://github.com/IT-DUMMKOPFE
 |---|---|
 | macOS (Apple Silicon M1–M4) | `SlaxxCOPY-x.y.z-macOS-AppleSilicon.dmg` |
 | Windows 10/11 | `SlaxxCOPY-x.y.z-Windows-Setup.exe` (Installer) oder `…-Portable.exe` |
-| Linux | `SlaxxCOPY-x.y.z-Linux-x86_64.AppImage` oder `…-Linux-amd64.deb` |
+| Linux (normale App) | `SlaxxCOPY-x.y.z-Linux-x86_64.tar.gz` – entpacken, `./install.sh` |
+| Linux (Alternativen) | `SlaxxCOPY-x.y.z-Linux-x86_64.AppImage` oder `…-Linux-amd64.deb` |
 
 **macOS:** DMG öffnen, SlaxxCOPY in „Programme“ ziehen. Weil die App nicht von Apple notarisiert ist, einmalig im Terminal:
 ```
 xattr -cr /Applications/SlaxxCOPY.app
 ```
+
+**Linux (normale App):** `.tar.gz` entpacken und im Ordner `./install.sh` ausführen. SlaxxCOPY landet in `~/IT-Dummkopfen/SlaxxCOPY` und im Startmenü, ohne Root-Rechte. Entfernen mit `~/IT-Dummkopfen/SlaxxCOPY/install.sh --remove`.
 
 ### Selbst bauen
 Benötigt Rust, Node.js 22 und unter Linux die WebKitGTK-Pakete (siehe Workflow).
@@ -73,7 +76,7 @@ SlaxxCOPY writes disk images (Raspberry Pi OS, Linux, retro systems …) to SD c
 macOS asks for your password when a job starts (via `authopen`, for this one card only) · Linux uses `udisks2` with the desktop's normal password prompt · Windows starts the app with administrator rights.
 
 ### Download
-See **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxCOPY/releases)**. macOS: not notarized – run once `xattr -cr /Applications/SlaxxCOPY.app`.
+See **[Releases](https://github.com/IT-DUMMKOPFEN/SlaxxCOPY/releases)**. Linux normal app: unpack the `.tar.gz` and run `./install.sh` (installs to `~/IT-Dummkopfen/SlaxxCOPY` with a menu entry, no root). macOS: not notarized – run once `xattr -cr /Applications/SlaxxCOPY.app`.
 
 ### Build
 ```

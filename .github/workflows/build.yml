@@ -24,7 +24,7 @@ jobs:
             name: Windows
             bundles: nsis
           - os: ubuntu-22.04
-            name: Linux-AppImage
+            name: Linux
             bundles: appimage,deb
     runs-on: ${{ matrix.os }}
     steps:
@@ -93,6 +93,15 @@ jobs:
             cp $B/appimage/*.AppImage "out/SlaxxCOPY-$VERSION-Linux-x86_64.AppImage"
             chmod +x out/*.AppImage
             cp $B/deb/*.deb "out/SlaxxCOPY-$VERSION-Linux-amd64.deb" || true
+            # normal Linux app: program + icon + start menu entry + install script
+            P=pkg/SlaxxCOPY
+            mkdir -p $P
+            cp src-tauri/target/release/slaxxcopy $P/
+            cp src-tauri/icons/128x128@2x.png $P/slaxxcopy.png
+            cp linux/install.sh linux/LIESMICH.txt LICENSE $P/
+            chmod +x $P/slaxxcopy $P/install.sh
+            tar -C pkg -czf "out/SlaxxCOPY-$VERSION-Linux-x86_64.tar.gz" SlaxxCOPY
+            tar -tzf "out/SlaxxCOPY-$VERSION-Linux-x86_64.tar.gz"
           fi
           ls -la out
 
@@ -122,11 +131,11 @@ jobs:
             **macOS (Apple Silicon):** DMG öffnen, SlaxxCOPY in „Programme“ ziehen. Weil die App nicht notarisiert ist, einmalig im Terminal:
             `xattr -cr /Applications/SlaxxCOPY.app`
             **Windows:** Setup.exe (Installer) oder Portable.exe (ohne Installation, benötigt WebView2 – bei Windows 10/11 vorhanden).
-            **Linux:** AppImage ausführbar machen (`chmod +x`) und starten – oder das kleinere .deb-Paket (Debian/Ubuntu) installieren. Benötigt `udisks2` (bei fast allen Desktops vorhanden).
+            **Linux:** normale App als `.tar.gz` – entpacken und `./install.sh` ausführen (installiert nach `~/IT-Dummkopfen/SlaxxCOPY` mit Startmenü-Eintrag). Alternativ AppImage (`chmod +x`) oder .deb-Paket. Benötigt `udisks2` (bei fast allen Desktops vorhanden).
             Windows fragt beim Start nach Administratorrechten, macOS und Linux beim Start eines Vorgangs nach dem Passwort – das ist für den direkten Zugriff auf SD-Karten nötig.
 
             ---
             **macOS (Apple Silicon):** open the DMG and drag SlaxxCOPY to “Applications”. Not notarized – run once: `xattr -cr /Applications/SlaxxCOPY.app`
             **Windows:** Setup.exe (installer) or Portable.exe (no install, needs WebView2 – included in Windows 10/11).
-            **Linux:** make the AppImage executable (`chmod +x`) and start it – or install the smaller .deb package (Debian/Ubuntu). Needs `udisks2` (present on almost every desktop).
+            **Linux:** normal app as `.tar.gz` – unpack and run `./install.sh` (installs to `~/IT-Dummkopfen/SlaxxCOPY` with a menu entry). Or use the AppImage (`chmod +x`) or the .deb package. Needs `udisks2` (present on almost every desktop).
             Windows asks for admin rights at start, macOS and Linux ask for your password when a job starts – needed for direct access to SD cards.

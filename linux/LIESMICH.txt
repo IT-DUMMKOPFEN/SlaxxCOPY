@@ -1,0 +1,43 @@
+SlaxxCOPY – Linux (normale App)                       Done by IT-DUMMKOPFEN
+===========================================================================
+
+DEUTSCH
+-------
+Installieren (ohne Root-Rechte):
+
+    tar xzf SlaxxCOPY-*-Linux-x86_64.tar.gz
+    cd SlaxxCOPY
+    ./install.sh
+
+SlaxxCOPY liegt dann in ~/IT-Dummkopfen/SlaxxCOPY und steht im Startmenü.
+Ohne Installation starten: ./slaxxcopy
+
+Benötigt: libwebkit2gtk-4.1-0 und udisks2 (bei Linux Mint 21/22 und
+Ubuntu 22.04+ bereits vorhanden). Fehlt etwas, zeigt install.sh den
+passenden apt-Befehl an.
+
+Beim Start eines Vorgangs fragt der Desktop nach deinem Passwort –
+das ist für den direkten Zugriff auf SD-Karten nötig.
+
+Entfernen:  ~/IT-Dummkopfen/SlaxxCOPY/install.sh --remove
+
+
+ENGLISH
+-------
+Install (no root needed):
+
+    tar xzf SlaxxCOPY-*-Linux-x86_64.tar.gz
+    cd SlaxxCOPY
+    ./install.sh
+
+SlaxxCOPY then lives in ~/IT-Dummkopfen/SlaxxCOPY and shows up in the menu.
+Run without installing: ./slaxxcopy
+
+Needs: libwebkit2gtk-4.1-0 and udisks2 (already there on Linux Mint 21/22
+and Ubuntu 22.04+). If something is missing, install.sh shows the apt
+command.
+
+When a job starts, the desktop asks for your password – needed for direct
+access to SD cards.
+
+Remove:  ~/IT-Dummkopfen/SlaxxCOPY/install.sh --remove
